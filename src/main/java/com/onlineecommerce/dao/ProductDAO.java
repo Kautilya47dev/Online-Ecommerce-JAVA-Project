@@ -237,4 +237,54 @@ public class ProductDAO {
 
         return product;
     }
+    public List<Product> searchProducts(String keyword, double maxPrice) {
+
+    List<Product> list = new ArrayList<>();
+
+    String sql = """
+            SELECT p.*
+            FROM products p
+            JOIN sellers s
+            ON p.seller_id = s.seller_id
+            WHERE s.status='APPROVED'
+            AND p.product_name LIKE ?
+            AND p.price <= ?
+            """;
+
+    try {
+
+        Connection con = DBConnection.getConnection();
+
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setString(1, "%" + keyword + "%");
+        ps.setDouble(2, maxPrice);
+
+        ResultSet rs = ps.executeQuery();
+
+        while (rs.next()) {
+
+            Product product = new Product();
+
+            product.setProductId(rs.getInt("product_id"));
+            product.setSellerId(rs.getInt("seller_id"));
+            product.setProductName(rs.getString("product_name"));
+            product.setDescription(rs.getString("description"));
+            product.setPrice(rs.getDouble("price"));
+            product.setStock(rs.getInt("stock"));
+            product.setImage(rs.getString("image"));
+
+            list.add(product);
+        }
+
+        rs.close();
+        ps.close();
+        con.close();
+
+    } catch(Exception e) {
+        e.printStackTrace();
+    }
+
+    return list;
+}
 }

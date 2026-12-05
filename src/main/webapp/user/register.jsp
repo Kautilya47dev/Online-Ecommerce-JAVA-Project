@@ -269,7 +269,7 @@ Fill in your details to register.
 
 </p>
 
-<form action="../userRegister" method="post">
+<form action="<%=request.getContextPath()%>/register" method="post">
 
 <div class="row">
 

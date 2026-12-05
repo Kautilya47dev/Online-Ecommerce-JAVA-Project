@@ -5,8 +5,29 @@
 
 <%
 ProductDAO dao = new ProductDAO();
-List<Product> products = dao.getAllProducts();
-    User loggedUser = (User)session.getAttribute("loggedUser");
+
+String keyword = request.getParameter("keyword");
+String maxPrice = request.getParameter("maxPrice");
+
+List<Product> products;
+
+if(keyword != null && maxPrice != null 
+        && !keyword.isEmpty()
+        && !maxPrice.isEmpty()) {
+
+    products = dao.searchProducts(
+        keyword,
+        Double.parseDouble(maxPrice)
+    );
+
+}
+else {
+
+    products = dao.getAllProducts();
+
+}
+
+User loggedUser = (User)session.getAttribute("loggedUser");
 %>
 
 <!DOCTYPE html>
@@ -369,7 +390,7 @@ margin-top:12px;
 
 <a class="logo" href="index.jsp">
 
-ShopEase
+PLA JAVA PROJECT
 
 </a>
 
@@ -387,12 +408,28 @@ data-bs-target="#navbar">
 class="collapse navbar-collapse"
 id="navbar">
 
-<form class="mx-auto">
+<form class="mx-auto d-flex gap-2" action="index.jsp" method="get">
 
 <input
 class="search"
 type="text"
+name="keyword"
 placeholder="Search products...">
+
+<input
+class="form-control"
+style="width:150px;border-radius:50px;"
+type="number"
+name="maxPrice"
+placeholder="Max Price">
+
+<button 
+class="btn btn-primary rounded-pill px-4"
+type="submit">
+
+Search
+
+</button>
 
 </form>
 

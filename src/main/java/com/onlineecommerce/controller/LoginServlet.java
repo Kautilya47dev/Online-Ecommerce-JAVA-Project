@@ -15,29 +15,34 @@ import jakarta.servlet.http.HttpSession;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+   @Override
+protected void doPost(HttpServletRequest request,
+        HttpServletResponse response)
+        throws ServletException, IOException {
 
-        String email = request.getParameter("email");
-        String password = request.getParameter("password");
+    String email = request.getParameter("email");
+    String password = request.getParameter("password");
 
-        UserDAO dao = new UserDAO();
+    UserDAO dao = new UserDAO();
 
-        User user = dao.loginUser(email, password);
+    User user = dao.loginUser(email, password);
 
-        if (user != null) {
+    if (user != null &&
+       password.equals(user.getPassword())) {
 
-            HttpSession session = request.getSession();
+        HttpSession session = request.getSession();
 
-            session.setAttribute("loggedUser", user);
+        session.setAttribute("loggedUser", user);
 
-           response.sendRedirect(request.getContextPath() + "/user/dashboard.jsp");
+        response.sendRedirect(
+                request.getContextPath()
+                + "/user/dashboard.jsp");
 
-        } else {
+    } else {
 
-            response.getWriter().println("<h2>Invalid Email or Password</h2>");
+        response.getWriter()
+                .println("<h2>Invalid Email or Password</h2>");
 
-        }
     }
+}
 }
